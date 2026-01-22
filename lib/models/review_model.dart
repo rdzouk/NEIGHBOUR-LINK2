@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 class Review {
   final String id;
   final String requestId;
@@ -24,24 +23,24 @@ class Review {
     required this.createdAt,
   });
 
-  factory Review.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
+  factory Review.fromJson(Map<String, dynamic> json) {
     return Review(
-      id: doc.id,
-      requestId: data['requestId'] ?? '',
-      reviewerId: data['reviewerId'] ?? '',
-      reviewerName: data['reviewerName'] ?? '',
-      revieweeId: data['revieweeId'] ?? '',
-      revieweeName: data['revieweeName'] ?? '',
-      rating: (data['rating'] ?? 0.0).toDouble(),
-      comment: data['comment'] ?? '',
-      tags: List<String>.from(data['tags'] ?? []),
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      id: json['id'] ?? '',
+      requestId: json['requestId'] ?? '',
+      reviewerId: json['reviewerId'] ?? '',
+      reviewerName: json['reviewerName'] ?? '',
+      revieweeId: json['revieweeId'] ?? '',
+      revieweeName: json['revieweeName'] ?? '',
+      rating: (json['rating'] ?? 0.0).toDouble(),
+      comment: json['comment'] ?? '',
+      tags: List<String>.from(json['tags'] ?? []),
+      createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'requestId': requestId,
       'reviewerId': reviewerId,
       'reviewerName': reviewerName,
@@ -50,7 +49,7 @@ class Review {
       'rating': rating,
       'comment': comment,
       'tags': tags,
-      'createdAt': Timestamp.fromDate(createdAt),
+      'createdAt': createdAt.toIso8601String(),
     };
   }
 }

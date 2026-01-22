@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 class ServiceRequest {
   final String id;
   final String clientId;
@@ -36,42 +35,40 @@ class ServiceRequest {
     this.imageUrls = const [],
   });
 
-  factory ServiceRequest.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
+  factory ServiceRequest.fromJson(Map<String, dynamic> json) {
     return ServiceRequest(
-      id: doc.id,
-      clientId: data['clientId'] ?? '',
-      clientName: data['clientName'] ?? '',
-      title: data['title'] ?? '',
-      description: data['description'] ?? '',
-      category: data['category'] ?? '',
-      status: data['status'] ?? 'pending',
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      scheduledDate: data['scheduledDate'] != null 
-          ? (data['scheduledDate'] as Timestamp).toDate() 
+      id: json['id'] ?? '',
+      clientId: json['clientId'] ?? '',
+      clientName: json['clientName'] ?? '',
+      title: json['title'] ?? '',
+      description: json['description'] ?? '',
+      category: json['category'] ?? '',
+      status: json['status'] ?? 'pending',
+      createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
+      scheduledDate: json['scheduledDate'] != null 
+          ? DateTime.parse(json['scheduledDate']) 
           : null,
-      location: data['location'],
-      requiredSkills: List<String>.from(data['requiredSkills'] ?? []),
-      assignedVolunteerId: data['assignedVolunteerId'],
-      assignedVolunteerName: data['assignedVolunteerName'],
-      applicationsCount: data['applicationsCount'] ?? 0,
-      isUrgent: data['isUrgent'] ?? false,
-      imageUrls: List<String>.from(data['imageUrls'] ?? []),
+      location: json['location'],
+      requiredSkills: List<String>.from(json['requiredSkills'] ?? []),
+      assignedVolunteerId: json['assignedVolunteerId'],
+      assignedVolunteerName: json['assignedVolunteerName'],
+      applicationsCount: json['applicationsCount'] ?? 0,
+      isUrgent: json['isUrgent'] ?? false,
+      imageUrls: List<String>.from(json['imageUrls'] ?? []),
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'clientId': clientId,
       'clientName': clientName,
       'title': title,
       'description': description,
       'category': category,
       'status': status,
-      'createdAt': Timestamp.fromDate(createdAt),
-      'scheduledDate': scheduledDate != null 
-          ? Timestamp.fromDate(scheduledDate!) 
-          : null,
+      'createdAt': createdAt.toIso8601String(),
+      'scheduledDate': scheduledDate?.toIso8601String(),
       'location': location,
       'requiredSkills': requiredSkills,
       'assignedVolunteerId': assignedVolunteerId,

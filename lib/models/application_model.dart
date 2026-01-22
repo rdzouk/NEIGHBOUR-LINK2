@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 class Application {
   final String id;
   final String requestId;
@@ -22,30 +21,30 @@ class Application {
     this.volunteerRating = 0.0,
   });
 
-  factory Application.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
+  factory Application.fromJson(Map<String, dynamic> json) {
     return Application(
-      id: doc.id,
-      requestId: data['requestId'] ?? '',
-      volunteerId: data['volunteerId'] ?? '',
-      volunteerName: data['volunteerName'] ?? '',
-      volunteerPhoto: data['volunteerPhoto'] ?? '',
-      message: data['message'] ?? '',
-      status: data['status'] ?? 'pending',
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      volunteerRating: (data['volunteerRating'] ?? 0.0).toDouble(),
+      id: json['id'] ?? '',
+      requestId: json['requestId'] ?? '',
+      volunteerId: json['volunteerId'] ?? '',
+      volunteerName: json['volunteerName'] ?? '',
+      volunteerPhoto: json['volunteerPhoto'] ?? '',
+      message: json['message'] ?? '',
+      status: json['status'] ?? 'pending',
+      createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
+      volunteerRating: (json['volunteerRating'] ?? 0.0).toDouble(),
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'requestId': requestId,
       'volunteerId': volunteerId,
       'volunteerName': volunteerName,
       'volunteerPhoto': volunteerPhoto,
       'message': message,
       'status': status,
-      'createdAt': Timestamp.fromDate(createdAt),
+      'createdAt': createdAt.toIso8601String(),
       'volunteerRating': volunteerRating,
     };
   }

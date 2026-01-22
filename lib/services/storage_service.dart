@@ -1,33 +1,23 @@
 import 'dart:io';
-import 'package:firebase_storage/firebase_storage.dart';
-
 
 class StorageService {
-  final FirebaseStorage _storage = FirebaseStorage.instance;
-
-  Future<String> uploadImage(File imageFile, String path) async {
+  // Simulated storage - in real app, you'd use something like
+  // image_picker and store images locally or use another service
+  Future<String?> uploadImage(File imageFile, String path) async {
     try {
-      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
-      Reference ref = _storage.ref().child('$path/$fileName');
+      // Simulate upload delay
+      await Future.delayed(const Duration(seconds: 1));
       
-      UploadTask uploadTask = ref.putFile(imageFile);
-      TaskSnapshot snapshot = await uploadTask;
-      
-      String downloadUrl = await snapshot.ref.getDownloadURL();
-      return downloadUrl;
+      // For local testing, return a placeholder
+      return 'assets/images/placeholder.jpg';
     } catch (e) {
       print('Upload image error: $e');
-      rethrow;
+      return null;
     }
   }
 
   Future<void> deleteImage(String imageUrl) async {
-    try {
-      Reference ref = _storage.refFromURL(imageUrl);
-      await ref.delete();
-    } catch (e) {
-      print('Delete image error: $e');
-      rethrow;
-    }
+    // No-op for local storage
+    await Future.delayed(const Duration(milliseconds: 200));
   }
 }

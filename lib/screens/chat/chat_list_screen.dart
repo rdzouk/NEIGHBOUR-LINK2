@@ -90,7 +90,7 @@ class ChatListScreen extends StatelessWidget {
                     trailing: chat['lastMessageTime'] != null
                         ? Text(
                             timeago.format(
-                              chat['lastMessageTime'].toDate(),
+                              chat['lastMessageTime'],
                               locale: 'en_short',
                             ),
                             style: TextStyle(

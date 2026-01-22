@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/service_provider.dart';
 import '../../models/service_request_model.dart';
 import '../requests/request_detail_screen.dart';
-import 'package:intl/intl.dart';
 
 class VolunteerHome extends StatefulWidget {
   const VolunteerHome({super.key});
@@ -45,7 +45,11 @@ class _VolunteerHomeState extends State<VolunteerHome> {
           IconButton(
             icon: const Icon(Icons.notifications_outlined),
             onPressed: () {
-              // Navigate to notifications
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('No new notifications'),
+                ),
+              );
             },
           ),
         ],

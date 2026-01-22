@@ -3,7 +3,6 @@ import '../models/service_request_model.dart';
 import '../models/application_model.dart';
 import '../services/database_service.dart';
 
-
 class ServiceProvider with ChangeNotifier {
   final DatabaseService _databaseService = DatabaseService();
   
@@ -19,6 +18,38 @@ class ServiceProvider with ChangeNotifier {
   List<Application> get myApplications => _myApplications;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  ServiceProvider() {
+    // Initialize sample data on first load
+    _databaseService.initializeSampleData();
+    _loadInitialData();
+  }
+
+  void _loadInitialData() {
+    // Listen to requests stream
+    _databaseService.getServiceRequestsStream().listen(
+      (requests) {
+        _allRequests = requests;
+        notifyListeners();
+      },
+      onError: (error) {
+        _errorMessage = 'Failed to load requests';
+        notifyListeners();
+      },
+    );
+
+    // Listen to applications stream
+    _databaseService.getApplicationsStream().listen(
+      (applications) {
+        _myApplications = applications;
+        notifyListeners();
+      },
+      onError: (error) {
+        _errorMessage = 'Failed to load applications';
+        notifyListeners();
+      },
+    );
+  }
 
   // Get available requests for volunteers
   void loadAvailableRequests() {
@@ -61,12 +92,22 @@ class ServiceProvider with ChangeNotifier {
       },
     );
   }
-  // inside providers/service_provider.dart
 
-Future<void> updateApplication(String id, Map<String, dynamic> data) async {
-  // Your logic to update the application in Firebase/Backend
-  notifyListeners();
-}
+  Future<void> updateApplication(String id, Map<String, dynamic> data) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      await _databaseService.updateApplication(id, data);
+
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = 'Failed to update application';
+      notifyListeners();
+    }
+  }
 
   Future<bool> createRequest(ServiceRequest request) async {
     try {

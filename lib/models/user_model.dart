@@ -1,5 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class UserModel {
   final String id;
   final String email;
@@ -35,29 +33,29 @@ class UserModel {
     this.badges = const [],
   });
 
-  factory UserModel.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
+  factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: doc.id,
-      email: data['email'] ?? '',
-      name: data['name'] ?? '',
-      userType: data['userType'] ?? 'client',
-      photoUrl: data['photoUrl'],
-      phone: data['phone'],
-      bio: data['bio'],
-      skills: List<String>.from(data['skills'] ?? []),
-      location: data['location'],
-      rating: (data['rating'] ?? 0.0).toDouble(),
-      totalReviews: data['totalReviews'] ?? 0,
-      completedTasks: data['completedTasks'] ?? 0,
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      isVerified: data['isVerified'] ?? false,
-      badges: List<String>.from(data['badges'] ?? []),
+      id: json['id'] ?? '',
+      email: json['email'] ?? '',
+      name: json['name'] ?? '',
+      userType: json['userType'] ?? 'client',
+      photoUrl: json['photoUrl'],
+      phone: json['phone'],
+      bio: json['bio'],
+      skills: List<String>.from(json['skills'] ?? []),
+      location: json['location'],
+      rating: (json['rating'] ?? 0.0).toDouble(),
+      totalReviews: json['totalReviews'] ?? 0,
+      completedTasks: json['completedTasks'] ?? 0,
+      createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
+      isVerified: json['isVerified'] ?? false,
+      badges: List<String>.from(json['badges'] ?? []),
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'email': email,
       'name': name,
       'userType': userType,
@@ -69,7 +67,7 @@ class UserModel {
       'rating': rating,
       'totalReviews': totalReviews,
       'completedTasks': completedTasks,
-      'createdAt': Timestamp.fromDate(createdAt),
+      'createdAt': createdAt.toIso8601String(),
       'isVerified': isVerified,
       'badges': badges,
     };

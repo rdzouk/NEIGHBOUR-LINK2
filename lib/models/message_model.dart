@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 class Message {
   final String id;
   final String chatId;
@@ -20,27 +19,27 @@ class Message {
     this.imageUrl,
   });
 
-  factory Message.fromFirestore(DocumentSnapshot doc) {
-    Map data = doc.data() as Map<String, dynamic>;
+  factory Message.fromJson(Map<String, dynamic> json) {
     return Message(
-      id: doc.id,
-      chatId: data['chatId'] ?? '',
-      senderId: data['senderId'] ?? '',
-      senderName: data['senderName'] ?? '',
-      text: data['text'] ?? '',
-      timestamp: (data['timestamp'] as Timestamp).toDate(),
-      isRead: data['isRead'] ?? false,
-      imageUrl: data['imageUrl'],
+      id: json['id'] ?? '',
+      chatId: json['chatId'] ?? '',
+      senderId: json['senderId'] ?? '',
+      senderName: json['senderName'] ?? '',
+      text: json['text'] ?? '',
+      timestamp: DateTime.parse(json['timestamp'] ?? DateTime.now().toIso8601String()),
+      isRead: json['isRead'] ?? false,
+      imageUrl: json['imageUrl'],
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<String, dynamic> toJson() {
     return {
+      'id': id,
       'chatId': chatId,
       'senderId': senderId,
       'senderName': senderName,
       'text': text,
-      'timestamp': Timestamp.fromDate(timestamp),
+      'timestamp': timestamp.toIso8601String(),
       'isRead': isRead,
       'imageUrl': imageUrl,
     };

@@ -1,8 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
-
 
 class AuthProvider with ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -15,21 +13,6 @@ class AuthProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isAuthenticated => _currentUser != null;
-
-  AuthProvider() {
-    _initAuth();
-  }
-
-  void _initAuth() {
-    _authService.authStateChanges.listen((User? user) async {
-      if (user != null) {
-        _currentUser = await _authService.getCurrentUserData();
-      } else {
-        _currentUser = null;
-      }
-      notifyListeners();
-    });
-  }
 
   Future<bool> signUp({
     required String email,
@@ -97,23 +80,15 @@ class AuthProvider with ChangeNotifier {
   }
 
   String _getErrorMessage(dynamic error) {
-    if (error is FirebaseAuthException) {
-      switch (error.code) {
-        case 'user-not-found':
-          return 'No user found with this email.';
-        case 'wrong-password':
-          return 'Wrong password provided.';
-        case 'email-already-in-use':
-          return 'An account already exists with this email.';
-        case 'weak-password':
-          return 'Password is too weak.';
-        case 'invalid-email':
-          return 'Email address is invalid.';
-        default:
-          return 'An error occurred. Please try again.';
+    if (error is Exception) {
+      if (error.toString().contains('Email already registered')) {
+        return 'An account already exists with this email.';
+      }
+      if (error.toString().contains('Invalid credentials')) {
+        return 'Invalid email or password.';
       }
     }
-    return 'An unexpected error occurred.';
+    return 'An error occurred. Please try again.';
   }
 
   void clearError() {

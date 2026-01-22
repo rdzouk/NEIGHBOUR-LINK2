@@ -1,13 +1,11 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_model.dart';
 
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  // In-memory user storage
+  UserModel? _currentUser;
+  final List<UserModel> _registeredUsers = [];
 
-  User? get currentUser => _auth.currentUser;
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
+  UserModel? get currentUser => _currentUser;
 
   // Sign up with email and password
   Future<UserModel?> signUpWithEmail({
@@ -17,26 +15,27 @@ class AuthService {
     required String userType,
   }) async {
     try {
-      UserCredential result = await _auth.createUserWithEmailAndPassword(
+      // Simulate API delay
+      await Future.delayed(const Duration(seconds: 1));
+
+      // Check if user already exists
+      if (_registeredUsers.any((user) => user.email == email)) {
+        throw Exception('Email already registered');
+      }
+
+      // Create new user
+      final newUser = UserModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
         email: email,
-        password: password,
+        name: name,
+        userType: userType,
+        createdAt: DateTime.now(),
       );
 
-      User? user = result.user;
-      if (user != null) {
-        // Create user document in Firestore
-        UserModel newUser = UserModel(
-          id: user.uid,
-          email: email,
-          name: name,
-          userType: userType,
-          createdAt: DateTime.now(),
-        );
-
-        await _firestore.collection('users').doc(user.uid).set(newUser.toMap());
-        return newUser;
-      }
-      return null;
+      _registeredUsers.add(newUser);
+      _currentUser = newUser;
+      
+      return newUser;
     } catch (e) {
       print('Sign up error: $e');
       rethrow;
@@ -49,27 +48,43 @@ class AuthService {
     required String password,
   }) async {
     try {
-      UserCredential result = await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
+      // Simulate API delay
+      await Future.delayed(const Duration(seconds: 1));
+
+      // For demo purposes, accept any password
+      // Find user by email
+      UserModel? user = _registeredUsers.firstWhere(
+        (user) => user.email == email,
+        orElse: () => _createDemoUser(email),
       );
 
-      User? user = result.user;
-      if (user != null) {
-        DocumentSnapshot doc = await _firestore.collection('users').doc(user.uid).get();
-        return UserModel.fromFirestore(doc);
-      }
-      return null;
+      _currentUser = user;
+      return user;
     } catch (e) {
       print('Sign in error: $e');
-      rethrow;
+      throw Exception('Invalid credentials');
     }
+  }
+
+  // Create a demo user if not found (for testing)
+  UserModel _createDemoUser(String email) {
+    final newUser = UserModel(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      email: email,
+      name: email.split('@').first,
+      userType: email.contains('volunteer') ? 'volunteer' : 'client',
+      createdAt: DateTime.now(),
+    );
+    
+    _registeredUsers.add(newUser);
+    return newUser;
   }
 
   // Sign out
   Future<void> signOut() async {
     try {
-      await _auth.signOut();
+      await Future.delayed(const Duration(milliseconds: 300));
+      _currentUser = null;
     } catch (e) {
       print('Sign out error: $e');
       rethrow;
@@ -79,14 +94,8 @@ class AuthService {
   // Get current user data
   Future<UserModel?> getCurrentUserData() async {
     try {
-      User? user = _auth.currentUser;
-      if (user != null) {
-        DocumentSnapshot doc = await _firestore.collection('users').doc(user.uid).get();
-        if (doc.exists) {
-          return UserModel.fromFirestore(doc);
-        }
-      }
-      return null;
+      await Future.delayed(const Duration(milliseconds: 300));
+      return _currentUser;
     } catch (e) {
       print('Get user data error: $e');
       return null;
@@ -96,10 +105,13 @@ class AuthService {
   // Reset password
   Future<void> resetPassword(String email) async {
     try {
-      await _auth.sendPasswordResetEmail(email: email);
+      // Simulate password reset process
+      await Future.delayed(const Duration(seconds: 1));
+      print('Password reset email sent to $email');
     } catch (e) {
       print('Reset password error: $e');
       rethrow;
     }
   }
 }
+

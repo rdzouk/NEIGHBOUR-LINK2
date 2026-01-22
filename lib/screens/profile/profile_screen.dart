@@ -21,7 +21,11 @@ class ProfileScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              // Navigate to settings
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Settings screen coming soon!'),
+                ),
+              );
             },
           ),
         ],
@@ -39,15 +43,20 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 60,
-                    backgroundImage: user.photoUrl != null
-                        ? NetworkImage(user.photoUrl!)
-                        : null,
-                    child: user.photoUrl == null
-                        ? Text(
+                    backgroundColor: Colors.blue[100],
+                    child: user.photoUrl != null
+                        ? ClipOval(
+                            child: Image.network(
+                              user.photoUrl!,
+                              width: 120,
+                              height: 120,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : Text(
                             user.name[0].toUpperCase(),
                             style: const TextStyle(fontSize: 40),
-                          )
-                        : null,
+                          ),
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -218,8 +227,18 @@ class ProfileScreen extends StatelessWidget {
                   StreamBuilder<List<Review>>(
                     stream: databaseService.getReviewsStream(user.id),
                     builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
                       if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                        return const Text('No reviews yet');
+                        return const Text(
+                          'No reviews yet',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        );
                       }
 
                       return Column(
@@ -254,6 +273,23 @@ class ProfileScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(review.comment),
+                                  if (review.tags.isNotEmpty) ...[
+                                    const SizedBox(height: 8),
+                                    Wrap(
+                                      spacing: 4,
+                                      children: review.tags.map((tag) {
+                                        return Chip(
+                                          label: Text(tag),
+                                          backgroundColor: Colors.blue[50],
+                                          labelStyle: TextStyle(
+                                            color: Colors.blue[700],
+                                            fontSize: 10,
+                                          ),
+                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
